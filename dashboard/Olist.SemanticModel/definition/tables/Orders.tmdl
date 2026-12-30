@@ -1,0 +1,189 @@
+table Orders
+	lineageTag: 6624f59b-76a1-417e-a57a-5d6177479a41
+
+	/// Delivered orders with a delivery date
+	measure Orders = COUNTROWS(Orders)
+		formatString: #,0
+		lineageTag: 0abf9c0b-4061-4e81-98ac-b4f87a88c3fa
+
+	/// Delivered calendar date after the promised date
+	measure 'Late orders' = SUM(Orders[is_late]) + 0
+		formatString: #,0
+		lineageTag: 815c95f2-fd30-494f-a302-9b3ea486e030
+
+	/// Late orders as a share of delivered orders
+	measure 'Late rate' = DIVIDE([Late orders], [Orders])
+		formatString: 0.0%
+		lineageTag: 2a79f26c-0f2e-4b2f-936c-920954d07e09
+
+	/// Hides months outside Jan 2017 to Aug 2018, which have too few orders
+	measure 'Late rate by month' = IF(MIN('Calendar'[Date]) >= DATE(2017, 1, 1) && MAX('Calendar'[Date]) <= DATE(2018, 8, 31), [Late rate])
+		formatString: 0.0%
+		lineageTag: a3e5e105-0795-418a-b230-83a0ae4bd1b9
+
+	/// Hides states with fewer than 300 orders in the current selection
+	measure 'Late rate by state' = IF([Orders] >= 300, [Late rate])
+		formatString: 0.0%
+		lineageTag: 69e6c4a5-80ad-4668-9f8b-676611cf9902
+
+	/// Leaves out the one order with no pickup date
+	measure 'Late rate by handover' = CALCULATE([Late rate], KEEPFILTERS(Orders[handover] <> "Unknown"))
+		formatString: 0.0%
+		lineageTag: e8554d9e-d327-476f-842e-7391ca406587
+
+	/// Latest review per order
+	measure 'Average rating' = AVERAGE(Orders[review_score])
+		formatString: 0.00
+		lineageTag: 1bda1ed6-052f-4142-b315-a1d4d8598730
+
+	/// Average rating of orders that were not late
+	measure 'Rating, on time' = CALCULATE([Average rating], Orders[is_late] = 0)
+		formatString: 0.00
+		lineageTag: a4679ba6-9bfb-4701-82f8-f6de4e2299dd
+
+	/// Average rating of late orders
+	measure 'Rating, late' = CALCULATE([Average rating], Orders[is_late] = 1)
+		formatString: 0.00
+		lineageTag: 90312614-fcb4-4ba2-87e2-dd9fa47a50ae
+
+	/// Average rating when the review was answered before the parcel arrived
+	measure 'Before delivery' = CALCULATE([Average rating], KEEPFILTERS(Orders[review_timing] = "Before delivery"))
+		formatString: 0.00
+		lineageTag: 387eac48-d0d5-44fe-9d81-6e52491370f0
+
+	/// Average rating when the review was answered after the parcel arrived
+	measure 'After delivery' = CALCULATE([Average rating], KEEPFILTERS(Orders[review_timing] = "After delivery"))
+		formatString: 0.00
+		lineageTag: 0f853639-15b3-4455-a105-41bc466036bd
+
+	/// Share of late orders where the seller met the handover deadline
+	measure 'Handover met, late orders' = DIVIDE(CALCULATE([Orders], Orders[is_late] = 1, Orders[handover] = "Met"), CALCULATE([Orders], Orders[is_late] = 1, Orders[handover] <> "Unknown"))
+		formatString: 0.0%
+		lineageTag: e00aac5b-85a7-4591-a2b8-b79156e359ae
+
+	/// Average days from carrier pickup to delivery
+	measure 'Days in transit' = AVERAGE(Orders[days_in_transit])
+		formatString: 0.0
+		lineageTag: ee0e753f-8c85-4162-89cf-9fc0c115a369
+
+	/// Days in transit, Jan 2017 to Aug 2018 only
+	measure 'Transit by month' = IF(NOT ISBLANK([Late rate by month]), [Days in transit])
+		formatString: 0.0
+		lineageTag: 91df3863-121e-4972-936f-e361053a67c0
+
+	/// Average days in transit, orders that were not late
+	measure 'Transit, on time' = CALCULATE([Days in transit], Orders[is_late] = 0)
+		formatString: 0.0
+		lineageTag: 42670600-1f44-462a-9d37-69f90d0c9a8f
+
+	/// Average days in transit, late orders
+	measure 'Transit, late' = CALCULATE([Days in transit], Orders[is_late] = 1)
+		formatString: 0.0
+		lineageTag: cb479386-044e-46a1-8101-eef07ee5f0dd
+
+	/// Not delivered two days before the promised date. Purchases Jan to Aug 2018
+	measure 'Flagged orders' = CALCULATE(SUM(Orders[is_flagged]), KEEPFILTERS('Calendar'[Date] >= DATE(2018, 1, 1) && 'Calendar'[Date] <= DATE(2018, 8, 31)))
+		formatString: #,0
+		lineageTag: 0f596dda-a228-4147-aec7-e8669aef5a34
+
+	/// Late orders as a share of flagged orders. Every late order is flagged by design
+	measure 'Flags that were late' = DIVIDE(CALCULATE([Late orders], KEEPFILTERS('Calendar'[Date] >= DATE(2018, 1, 1) && 'Calendar'[Date] <= DATE(2018, 8, 31))), [Flagged orders])
+		formatString: 0.0%
+		lineageTag: f33ddda3-d30b-488c-8a42-8b7a52a8aaa5
+
+	/// Low ratings avoided, Low assumptions
+	measure Low = SUM(Options[low_value])
+		formatString: #,0
+		lineageTag: cff74671-67f0-41de-ab85-5933de81ebaf
+
+	/// Low ratings avoided, Base assumptions
+	measure Base = SUM(Options[base_value])
+		formatString: #,0
+		lineageTag: 016eafce-a95f-4822-98d9-67dfe9338081
+
+	/// Low ratings avoided, High assumptions
+	measure High = SUM(Options[high_value])
+		formatString: #,0
+		lineageTag: fb1128ff-ef5c-4d39-9ba9-f99bb1827373
+
+	column purchase_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 99a27f17-de26-40f1-8a1f-38dbc084c988
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_state
+		dataType: string
+		lineageTag: 11d9f113-e02b-4664-a4e5-f4c5074db1a2
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column is_late
+		dataType: int64
+		lineageTag: ed0b15e5-825e-4209-b144-7d43535afef6
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column days_vs_promise
+		dataType: int64
+		lineageTag: 88b822b9-dfb3-4f1b-a6f1-78678900a61a
+		summarizeBy: none
+		sourceColumn: days_vs_promise
+
+	column handover
+		dataType: string
+		lineageTag: 081b9078-10da-47f4-8f32-11b3936ff914
+		summarizeBy: none
+		sourceColumn: handover
+
+	column days_in_transit
+		dataType: double
+		lineageTag: 5febbf3b-3446-43ad-8e34-e66104e1ad0e
+		summarizeBy: none
+		sourceColumn: days_in_transit
+
+	column review_score
+		dataType: int64
+		lineageTag: 19e13b77-e73b-49fe-8861-7723d531ba9f
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column review_timing
+		dataType: string
+		lineageTag: 818a263e-0994-4cca-a199-5dbdbb8749df
+		summarizeBy: none
+		sourceColumn: review_timing
+
+	column arrival
+		dataType: string
+		lineageTag: 13407bf7-1b4b-4a91-b94f-fc392b1f01cb
+		summarizeBy: none
+		sourceColumn: arrival
+		sortByColumn: arrival_order
+
+	column arrival_order
+		dataType: int64
+		isHidden
+		lineageTag: 12beec1b-17fc-4834-8dc7-75adc78d1cc9
+		summarizeBy: none
+		sourceColumn: arrival_order
+
+	column is_flagged
+		dataType: int64
+		lineageTag: ffb62577-00fe-45c4-9f88-e73b0038bee2
+		summarizeBy: none
+		sourceColumn: is_flagged
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+					File = Csv.Document(File.Contents(DataFolder & "\dash_orders.csv"), [Delimiter = ",", Encoding = 65001]),
+					Headers = Table.PromoteHeaders(File, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Headers, {{"purchase_date", type date}, {"customer_state", type text}, {"is_late", Int64.Type}, {"days_vs_promise", Int64.Type}, {"handover", type text}, {"days_in_transit", type number}, {"review_score", Int64.Type}, {"review_timing", type text}, {"arrival", type text}, {"arrival_order", Int64.Type}, {"is_flagged", Int64.Type}}, "en-US")
+				in
+					Typed
+

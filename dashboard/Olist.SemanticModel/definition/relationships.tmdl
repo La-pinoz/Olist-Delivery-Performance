@@ -1,0 +1,8 @@
+relationship orders_calendar
+	fromColumn: Orders.purchase_date
+	toColumn: Calendar.Date
+
+relationship orders_state
+	fromColumn: Orders.customer_state
+	toColumn: State.Code
+

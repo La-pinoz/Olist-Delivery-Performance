@@ -1,0 +1,5 @@
+-- 12_dashboard_export.sql: Stage 5. Export the tables Power BI reads.
+-- Order IDs are left out: the dashboard only needs one row per order.
+
+SET client_encoding = 'UTF8';
+\copy (SELECT purchased_at::date AS purchase_date, customer_state, is_late::int AS is_late, days_vs_promise, CASE WHEN missed_handover THEN 'Missed' WHEN NOT missed_handover THEN 'Met' ELSE 'Unknown' END AS handover, round(days_in_transit, 2) AS days_in_transit, review_score, CASE WHEN review_score IS NULL THEN 'No review' WHEN reviewed_before_delivery THEN 'Before delivery' ELSE 'After delivery' END AS review_timing, CASE WHEN days_vs_promise < 0 THEN 'Early' WHEN days_vs_promise = 0 THEN 'On the day' WHEN days_vs_promise <= 3 THEN '1-3 days late' WHEN days_vs_promise <= 7 THEN '4-7 days late' ELSE '8+ days late' END AS arrival, CASE WHEN days_vs_promise < 0 THEN 1 WHEN days_vs_promise = 0 THEN 2 WHEN days_vs_promise <= 3 THEN 3 WHEN days_vs_promise <= 7 THEN 4 ELSE 5 END AS arrival_order, (days_vs_promise > -2)::int AS is_flagged FROM analysis.order_detail ORDER BY order_id) TO 'dash_orders.csv' WITH (FORMAT csv, HEADER true)

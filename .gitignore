@@ -1,0 +1,8 @@
+# Raw data is CC BY-NC-SA and large: never commit it
+data/raw/
+data/processed/
+__pycache__/
+
+# Personal notes, not part of the published project
+private/
+PROJECT_BRIEF.md

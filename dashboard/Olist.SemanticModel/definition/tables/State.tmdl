@@ -1,0 +1,20 @@
+table State
+	lineageTag: b2b6ee8e-ceb2-4d1b-88e0-39b703f2b684
+
+	column Code
+		dataType: string
+		isKey
+		lineageTag: 7d1fd95f-6855-4ade-932e-d47c11fc47b7
+		summarizeBy: none
+		sourceColumn: Code
+
+	column State
+		dataType: string
+		lineageTag: 76a8a50a-0622-43a2-8862-61a2b22cc093
+		summarizeBy: none
+		sourceColumn: State
+
+	partition State = m
+		mode: import
+		source = #table(type table [Code = text, State = text], {{"AC", "Acre"}, {"AL", "Alagoas"}, {"AM", "Amazonas"}, {"AP", "Amapá"}, {"BA", "Bahia"}, {"CE", "Ceará"}, {"DF", "Distrito Federal"}, {"ES", "Espírito Santo"}, {"GO", "Goiás"}, {"MA", "Maranhão"}, {"MG", "Minas Gerais"}, {"MS", "Mato Grosso do Sul"}, {"MT", "Mato Grosso"}, {"PA", "Pará"}, {"PB", "Paraíba"}, {"PE", "Pernambuco"}, {"PI", "Piauí"}, {"PR", "Paraná"}, {"RJ", "Rio de Janeiro"}, {"RN", "Rio Grande do Norte"}, {"RO", "Rondônia"}, {"RR", "Roraima"}, {"RS", "Rio Grande do Sul"}, {"SC", "Santa Catarina"}, {"SE", "Sergipe"}, {"SP", "São Paulo"}, {"TO", "Tocantins"}})
+

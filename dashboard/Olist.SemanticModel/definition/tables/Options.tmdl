@@ -1,0 +1,37 @@
+table Options
+	lineageTag: 2d18eec5-ac6d-4cb3-b050-eb05270cd7f7
+
+	column option
+		dataType: string
+		lineageTag: c920fc43-f146-430f-a218-8e14bda16e38
+		summarizeBy: none
+		sourceColumn: option
+
+	column low_value
+		dataType: double
+		lineageTag: b4143a14-b66b-404f-8145-777c5ead505e
+		summarizeBy: none
+		sourceColumn: low_value
+
+	column base_value
+		dataType: double
+		lineageTag: 709b4ab6-da7a-4270-9b66-7b8a841cecb0
+		summarizeBy: none
+		sourceColumn: base_value
+
+	column high_value
+		dataType: double
+		lineageTag: e9a0f44d-2a25-4a23-a562-49b5e4169200
+		summarizeBy: none
+		sourceColumn: high_value
+
+	partition Options = m
+		mode: import
+		source =
+				let
+					File = Csv.Document(File.Contents(DataFolder & "\dash_options.csv"), [Delimiter = ",", Encoding = 65001]),
+					Headers = Table.RenameColumns(Table.PromoteHeaders(File, [PromoteAllScalars = true]), {{"low", "low_value"}, {"base", "base_value"}, {"high", "high_value"}}),
+					Typed = Table.TransformColumnTypes(Headers, {{"option", type text}, {"low_value", type number}, {"base_value", type number}, {"high_value", type number}}, "en-US")
+				in
+					Typed
+

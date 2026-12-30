@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\shris\OneDrive\Desktop\Business-Analyst-Project\data\processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5dc1f4e9-ea19-4b48-86a3-420c097f4df9
+
+	annotation PBI_ResultType = Text
+
