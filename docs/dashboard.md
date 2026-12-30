@@ -28,4 +28,3 @@ A small star schema: `Orders` holds one row per delivered order and links to `Ca
 - **Days in transit, late (27.9)** covers all late orders. `findings.md` quotes 31.6, which covers only late orders where the seller met the deadline.
 - The state chart hides states with fewer than 300 orders *in the current filter*, so small states can disappear when a year is chosen.
 - The option estimates are a copy of the Excel model's results. After changing the model, save it in Excel and run `run_stage5.ps1` again.
-- `scripts/build_dashboard.py` recreates the project files and overwrites changes made in Power BI.

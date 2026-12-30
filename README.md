@@ -45,7 +45,7 @@ All three pages: [docs/dashboard.pdf](docs/dashboard.pdf)
 | Folder | Contents |
 |---|---|
 | `sql/` | PostgreSQL scripts, numbered in the order they run |
-| `scripts/` | One runner per stage, pandas cross-checks, and builders for the model, maps, charts and dashboard |
+| `scripts/` | One runner per stage, and Python checks of the SQL results |
 | `dashboard/` | Power BI project (text files, no order data) |
 
 ## How the numbers were checked
